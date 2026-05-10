@@ -1,5 +1,7 @@
 import React from 'react';
-import { View, Text, StyleSheet, FlatList, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, Alert } from 'react-native';
+import { auth } from '../service/firebaseConfig'; // Пътят до твоя Firebase
+import { signOut } from 'firebase/auth';
 
 const healthStats = [
   { id: '1', title: 'Енергия', value: '1,240 kcal', detail: 'Цел: 2,000' },
@@ -8,10 +10,21 @@ const healthStats = [
 ];
 
 export default function HomeScreen() {
+  
+  // Функцията за изход
+  const handleLogout = async () => {
+    try {
+      await signOut(auth);
+      // App.tsx автоматично ще те върне на екрана за вход
+    } catch (error: any) {
+      Alert.alert("Грешка при излизане", error.message);
+    }
+  };
+
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Tesla Fitness</Text>
-      
+
       <FlatList
         data={healthStats}
         keyExtractor={(item) => item.id}
@@ -23,6 +36,11 @@ export default function HomeScreen() {
           </TouchableOpacity>
         )}
       />
+
+      {/* Бутон за Изход */}
+      <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
+        <Text style={styles.logoutText}>ИЗХОД ОТ ПРОФИЛА</Text>
+      </TouchableOpacity>
     </View>
   );
 }
@@ -32,6 +50,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#000',
     paddingTop: 60,
+    paddingHorizontal: 20,
   },
   title: {
     fontSize: 32,
@@ -45,7 +64,6 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(125, 249, 255, 0.1)',
     padding: 25,
     marginVertical: 10,
-    marginHorizontal: 20,
     borderRadius: 25,
     borderWidth: 1,
     borderColor: 'rgba(125, 249, 255, 0.3)',
@@ -65,5 +83,19 @@ const styles = StyleSheet.create({
     color: 'rgba(255, 255, 255, 0.5)',
     fontSize: 14,
     marginTop: 5,
+  },
+  logoutButton: {
+    marginTop: 20,
+    marginBottom: 40,
+    padding: 15,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#ff4444',
+    alignItems: 'center',
+  },
+  logoutText: {
+    color: '#ff4444',
+    fontWeight: 'bold',
+    fontSize: 14,
   },
 });
