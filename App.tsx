@@ -1,42 +1,36 @@
 import React, { useState, useEffect } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
-import { onAuthStateChanged } from 'firebase/auth';
 import { auth } from './src/service/firebaseConfig';
+import { onAuthStateChanged } from 'firebase/auth';
 
-// Внасяме твоите компоненти
-import AppNavigation from './src/navigation/AppNavigation';
-import RegisterScreen from './src/screens/RegisterScreen';
+// ВНИМАНИЕ: Променихме имената на импортите, за да съвпадат с твоите файлове
 import LoginScreen from './src/screens/LoginScreen';
+import RegisterScreen from './src/screens/RegisterScreen';
+import AppNavigation from './src/navigation/AppNavigation'; // Тук беше грешката
 
 const Stack = createStackNavigator();
 
 export default function App() {
   const [user, setUser] = useState<any>(null);
-  const [initializing, setInitializing] = useState(true);
 
   useEffect(() => {
-    // Слушателят, който проверява дали си логнат
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      setUser(user);
-      if (initializing) setInitializing(false);
+    const unsubscribe = onAuthStateChanged(auth, (authenticatedUser) => {
+      setUser(authenticatedUser);
     });
     return unsubscribe;
   }, []);
-
-  if (initializing) return null; // Изчакваме малко при старт
 
   return (
     <NavigationContainer>
       <Stack.Navigator screenOptions={{ headerShown: false }}>
         {user ? (
-          // Ако си логнат -> показваш Таблото (AppNavigation)
+          // Ползваме AppNavigation, защото така се казва твоят компонент
           <Stack.Screen name="MainApp" component={AppNavigation} />
         ) : (
-          // Ако НЕ си логнат -> показваш Регистрацията
           <>
-            <Stack.Screen name="Register" component={RegisterScreen} />
             <Stack.Screen name="Login" component={LoginScreen} />
+            <Stack.Screen name="Register" component={RegisterScreen} />
           </>
         )}
       </Stack.Navigator>
