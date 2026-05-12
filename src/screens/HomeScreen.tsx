@@ -1,145 +1,125 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, FlatList, TouchableOpacity, RefreshControl } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Alert, ActivityIndicator } from 'react-native';
+import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { auth, db } from '../service/firebaseConfig';
-import { doc, setDoc, onSnapshot } from 'firebase/firestore';
-import { Pedometer, Accelerometer } from 'expo-sensors';
-import * as Linking from 'expo-linking';
+import { doc, getDoc } from 'firebase/firestore';
 
-export default function HomeScreen() {
-  const [water, setWater] = useState(0.0);
+const HomeScreen = () => {
+  const [userName, setUserName] = useState('ТЕСЛА Атлет');
+  const [water, setWater] = useState(0);
   const [steps, setSteps] = useState(0);
-  const [refreshing, setRefreshing] = useState(false);
+  const [loading, setLoading] = useState(true);
   
-  const user = auth.currentUser;
-  const userName = user?.email ? user.email.split('@')[0] : 'Гост';
+  const isGuest = auth.currentUser?.isAnonymous;
 
-  // 1. СЛУШАТЕЛ FIREBASE - Синхронизира вода и крачки от облака
   useEffect(() => {
-    if (user && !user.isAnonymous) {
-      const userRef = doc(db, "users", user.uid);
-      const unsub = onSnapshot(userRef, (docSnap) => {
-        if (docSnap.exists()) {
-          const data = docSnap.data();
-          setWater(data.waterAmount || 0);
-          setSteps(data.stepCount || 0);
+    const fetchUserData = async () => {
+      const user = auth.currentUser;
+      if (user && !isGuest) {
+        try {
+          const docRef = doc(db, 'users', user.uid);
+          const docSnap = await getDoc(docRef);
+          if (docSnap.exists()) {
+            const data = docSnap.data();
+            // Ако има записано име, го използваме, иначе остава "ТЕСЛА Атлет"
+            if (data.name) setUserName(data.name);
+          }
+        } catch (e) {
+          console.error("Грешка при четене на името:", e);
         }
-      });
-      return () => unsub();
-    }
-  }, [user]);
-
-  // 2. ХИБРИДЕН СЕНЗОР (План А: Крачкомер, План Б: Акселерометър)
-  useEffect(() => {
-    let pedometerSub: Pedometer.Subscription | null = null;
-    let accelSub: any = null;
-
-    const startSensors = async () => {
-      try {
-        const { status } = await Pedometer.requestPermissionsAsync();
-        
-        if (status === 'granted') {
-          console.log("Pedometer работи!");
-          pedometerSub = Pedometer.watchStepCount(result => {
-            updateStepsInDB(result.steps);
-          });
-        } else {
-          // АКО Е ОТКАЗАНО: Пускаме Акселерометъра
-          console.log("Разрешение отказано. Включвам Акселерометъра...");
-          Accelerometer.setUpdateInterval(100); 
-          
-          let lastAcceleration = 0;
-          accelSub = Accelerometer.addListener(data => {
-            // Формула за засичане на рязко движение (стъпка)
-            const acceleration = Math.sqrt(data.x ** 2 + data.y ** 2 + data.z ** 2);
-            const delta = Math.abs(acceleration - lastAcceleration);
-            lastAcceleration = acceleration;
-
-            if (delta > 0.5) { // Праг на чувствителност - можеш да го промениш
-              updateStepsInDB(1);
-            }
-          });
-        }
-      } catch (err) {
-        console.log("Грешка при сензорите:", err);
       }
+      setLoading(false);
     };
 
-    const updateStepsInDB = (newSteps: number) => {
-      setSteps(prev => {
-        const total = prev + newSteps;
-        if (user && !user.isAnonymous) {
-          setDoc(doc(db, "users", user.uid), { stepCount: total }, { merge: true });
-        }
-        return total;
-      });
-    };
+    fetchUserData();
+  }, [isGuest]);
 
-    startSensors();
-    return () => {
-      pedometerSub?.remove();
-      accelSub?.remove();
-    };
-  }, [user]);
-
-  // 3. ФУНКЦИИ ЗА ВОДА
-  const addWater = async () => {
-    if (user) await setDoc(doc(db, "users", user.uid), { waterAmount: water + 0.25 }, { merge: true });
+  const addWater = () => {
+    if (isGuest) {
+      Alert.alert(
+        "Tesla Fitness ⚡",
+        "Трябва ти регистрация, за да записваш вода! Данните на гостите не се пазят.",
+        [{ text: "ОК" }, { text: "РЕГИСТРАЦИЯ", onPress: () => auth.signOut() }]
+      );
+      return;
+    }
+    setWater(prev => prev + 250);
   };
 
-  const removeWater = async () => {
-    if (user) await setDoc(doc(db, "users", user.uid), { waterAmount: Math.max(0, water - 0.25) }, { merge: true });
-  };
-
-  const onRefresh = () => {
-    setRefreshing(true);
-    setTimeout(() => setRefreshing(false), 1500);
-  };
-
-  const healthStats = [
-    { id: '1', title: 'Енергия', value: `${(steps * 0.04).toFixed(0)} kcal`, detail: 'Цел: 2,000' },
-    { id: '2', title: 'Хидратация', value: `${water.toFixed(2)} / 2.5 L`, detail: 'Натисни за + | Задръж за -' },
-    { id: '3', title: 'Активност', value: `${steps} крачки`, detail: 'Цел: 10,000' },
-  ];
+  if (loading) {
+    return (
+      <View style={styles.centered}>
+        <ActivityIndicator color="#deff9a" size="large" />
+      </View>
+    );
+  }
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Tesla Fitness</Text>
-      <Text style={styles.welcomeText}>Здравей, <Text style={{color: '#7df9ff'}}>{userName}</Text>!</Text>
+    <ScrollView style={styles.container}>
+      <View style={styles.header}>
+        <Text style={styles.welcome}>Здравей,</Text>
+        <Text style={styles.name}>{isGuest ? 'Гост' : userName} ⚡</Text>
+      </View>
 
-      <FlatList
-        data={healthStats}
-        keyExtractor={item => item.id}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#7df9ff" />}
-        renderItem={({ item }) => (
-          <TouchableOpacity 
-            style={styles.glassItem} 
-            onPress={item.id === '2' ? addWater : undefined}
-            onLongPress={item.id === '2' ? removeWater : undefined}
-            delayLongPress={500}
-          >
-            <Text style={styles.itemTitle}>{item.title}</Text>
-            <Text style={styles.itemValue}>{item.value}</Text>
-            <Text style={styles.itemDetail}>{item.detail}</Text>
-          </TouchableOpacity>
-        )}
-      />
-    </View>
+      {/* КАРТА КРАЧКИ */}
+      <View style={styles.statCard}>
+        <Ionicons name="footsteps" size={40} color="#deff9a" />
+        <View style={styles.statInfo}>
+          <Text style={styles.statLabel}>ДНЕШНИ КРАЧКИ</Text>
+          <Text style={styles.statValue}>{isGuest ? '---' : '1,240'}</Text>
+          {isGuest && <Text style={styles.guestHint}>Влез в профила си за брояч</Text>}
+        </View>
+      </View>
+
+      {/* КАРТА ВОДА */}
+      <View style={styles.statCard}>
+        <MaterialCommunityIcons name="water" size={40} color="#deff9a" />
+        <View style={styles.statInfo}>
+          <Text style={styles.statLabel}>ХИДРАТАЦИЯ</Text>
+          <Text style={styles.statValue}>{water} ml</Text>
+        </View>
+        <TouchableOpacity style={styles.addButton} onPress={addWater}>
+          <Ionicons name="add" size={24} color="#000" />
+        </TouchableOpacity>
+      </View>
+
+      {/* Tesla Motivation */}
+      <View style={styles.motivationCard}>
+        <Text style={styles.motivationTitle}>Дневен статус</Text>
+        <Text style={styles.motivationText}>
+          {isGuest 
+            ? "Регистрирай се, за да отключиш пълния потенциал на Tesla Fitness и да следиш напредъка си към върха!" 
+            : "Ти си в движение! Продължавай да тренираш и не забравяй да записваш резултатите си."}
+        </Text>
+      </View>
+    </ScrollView>
   );
-}
+};
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#000', paddingTop: 60, paddingHorizontal: 20 },
-  title: { fontSize: 32, fontWeight: 'bold', color: '#7df9ff', textAlign: 'center', marginBottom: 10, letterSpacing: 2 },
-  welcomeText: { color: '#fff', fontSize: 20, textAlign: 'center', marginBottom: 20 },
-  glassItem: { 
-    backgroundColor: 'rgba(125, 249, 255, 0.1)', 
+  container: { flex: 1, backgroundColor: '#000', padding: 20 },
+  centered: { flex: 1, backgroundColor: '#000', justifyContent: 'center', alignItems: 'center' },
+  header: { marginTop: 50, marginBottom: 30 },
+  welcome: { fontSize: 20, color: '#666', fontWeight: '500' },
+  name: { fontSize: 32, color: '#deff9a', fontWeight: 'bold' },
+  statCard: { 
+    backgroundColor: '#111', 
+    flexDirection: 'row', 
+    alignItems: 'center', 
     padding: 25, 
-    marginVertical: 10, 
     borderRadius: 25, 
+    marginBottom: 20,
     borderWidth: 1, 
-    borderColor: 'rgba(125, 249, 255, 0.3)' 
+    borderColor: '#222' 
   },
-  itemTitle: { color: '#7df9ff', fontSize: 16, fontWeight: '600' },
-  itemValue: { color: '#fff', fontSize: 28, fontWeight: 'bold', marginTop: 5 },
-  itemDetail: { color: 'rgba(255, 255, 255, 0.5)', fontSize: 14, marginTop: 5 },
+  statInfo: { flex: 1, marginLeft: 15 },
+  statLabel: { color: '#666', fontSize: 12, fontWeight: 'bold' },
+  statValue: { color: '#fff', fontSize: 24, fontWeight: 'bold' },
+  guestHint: { color: '#deff9a', fontSize: 10, marginTop: 4 },
+  addButton: { backgroundColor: '#deff9a', padding: 10, borderRadius: 15 },
+  motivationCard: { backgroundColor: '#1a1a1a', padding: 20, borderRadius: 25, marginTop: 10, borderLeftWidth: 4, borderLeftColor: '#deff9a' },
+  motivationTitle: { color: '#deff9a', fontWeight: 'bold', fontSize: 18 },
+  motivationText: { color: '#fff', fontSize: 14, marginTop: 5, opacity: 0.8 }
 });
+
+export default HomeScreen;
