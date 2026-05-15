@@ -5,15 +5,17 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
-    "assetBundlePatterns": [
-      "**/*"
-    ],
+    "assetBundlePatterns": ["**/*"],
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSMotionUsageDescription": "This app needs to track your steps to show fitness progress."
+      }
     },
     "android": {
       "permissions": [
-        "android.permission.ACTIVITY_RECOGNITION"
+        "RECEIVE_BOOT_COMPLETED",
+        "ACTIVITY_RECOGNITION"
       ]
     },
     "plugins": [

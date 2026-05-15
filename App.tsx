@@ -1,39 +1,41 @@
 import React, { useState, useEffect } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
-import { createStackNavigator } from '@react-navigation/stack';
-import { auth } from './src/service/firebaseConfig';
-import { onAuthStateChanged } from 'firebase/auth';
-
-// ВНИМАНИЕ: Променихме имената на импортите, за да съвпадат с твоите файлове
+import AppNavigation from './src/navigation/AppNavigation';
 import LoginScreen from './src/screens/LoginScreen';
-import RegisterScreen from './src/screens/RegisterScreen';
-import AppNavigation from './src/navigation/AppNavigation'; // Тук беше грешката
-
-const Stack = createStackNavigator();
+import { auth } from './src/service/firebaseConfig';
+import { onAuthStateChanged, User } from 'firebase/auth';
+import { View, ActivityIndicator } from 'react-native';
 
 export default function App() {
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState<User | null>(null);
+  const [isGuest, setIsGuest] = useState(false);
+  const [loading, setLoading] = useState(true); // За Splash Screen ефекта
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (authenticatedUser) => {
-      setUser(authenticatedUser);
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+      setLoading(false);
     });
     return unsubscribe;
   }, []);
 
+  // Това е твоят "Екран за зареждане" (Loading)
+  if (loading) {
+    return (
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#000' }}>
+        <ActivityIndicator size="large" color="#7df9ff" />
+      </View>
+    );
+  }
+
   return (
     <NavigationContainer>
-      <Stack.Navigator screenOptions={{ headerShown: false }}>
-        {user ? (
-          // Ползваме AppNavigation, защото така се казва твоят компонент
-          <Stack.Screen name="MainApp" component={AppNavigation} />
-        ) : (
-          <>
-            <Stack.Screen name="Login" component={LoginScreen} />
-            <Stack.Screen name="Register" component={RegisterScreen} />
-          </>
-        )}
-      </Stack.Navigator>
+      {/* Ако има потребител ИЛИ е влязъл като гост, пускаме навигацията */}
+      {user || isGuest ? (
+        <AppNavigation />
+      ) : (
+        <LoginScreen onGuestEntry={() => setIsGuest(true)} />
+      )}
     </NavigationContainer>
   );
 }
