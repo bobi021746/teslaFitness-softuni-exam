@@ -9,7 +9,7 @@ import { View, ActivityIndicator } from 'react-native';
 export default function App() {
   const [user, setUser] = useState<User | null>(null);
   const [isGuest, setIsGuest] = useState(false);
-  const [loading, setLoading] = useState(true); // За Splash Screen ефекта
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
@@ -30,11 +30,11 @@ export default function App() {
 
   return (
     <NavigationContainer>
-      {/* Ако има потребител ИЛИ е влязъл като гост, пускаме навигацията */}
+      {/* Ако има потребител или е влязъл като гост, пускаме навигацията */}
       {user || isGuest ? (
         <AppNavigation />
       ) : (
-        <LoginScreen onGuestEntry={() => setIsGuest(true)} />
+        <LoginScreen />
       )}
     </NavigationContainer>
   );

@@ -1,41 +1,97 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TextInput, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, TextInput, TouchableOpacity, Alert, ScrollView } from 'react-native';
 import { auth, db } from '../service/firebaseConfig';
 import { createUserWithEmailAndPassword } from 'firebase/auth';
 import { doc, setDoc } from 'firebase/firestore';
+import { useNavigation } from '@react-navigation/native';
 
-const RegisterScreen = ({ navigation }: any) => {
+export default function RegisterScreen() {
+  const navigation = useNavigation<any>();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [name, setName] = useState('');
 
   const handleRegister = async () => {
+    if (!email || !password || !name) {
+      Alert.alert('Грешка', 'Моля, попълнете всички полета.');
+      return;
+    }
+
     try {
-      const res = await createUserWithEmailAndPassword(auth, email, password);
-      await setDoc(doc(db, "users", res.user.uid), { email, name: "Богдан" });
-      navigation.navigate('Main');
-    } catch (err: any) {
-      alert("Грешка: " + err.message);
+      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+      const user = userCredential.user;
+
+      await setDoc(doc(db, 'users', user.uid), {
+        name: name,
+        age: 0,
+        weight: 0,
+        height: 0,
+        weeklyGoal: 50000,
+        steps: 0,
+        createdAt: new Date()
+      });
+
+      Alert.alert('Успех!', 'Профилът е създаден успешно!');
+    } catch (error: any) {
+      Alert.alert('Грешка при регистрация', error.message);
     }
   };
 
   return (
-    <View style={styles.container}>
+    <ScrollView style={styles.container}>
       <Text style={styles.title}>Регистрация</Text>
-      <TextInput style={styles.input} placeholder="Имейл" placeholderTextColor="#666" value={email} onChangeText={setEmail} />
-      <TextInput style={styles.input} placeholder="Парола" placeholderTextColor="#666" secureTextEntry value={password} onChangeText={setPassword} />
-      <TouchableOpacity style={styles.btn} onPress={handleRegister}>
-        <Text style={styles.btnText}>СЪЗДАЙ АКАУНТ</Text>
+      
+      <View style={styles.card}>
+        <Text style={styles.label}>Име:</Text>
+        <TextInput
+          style={styles.input}
+          placeholder="Въведете вашето име"
+          placeholderTextColor="#555"
+          value={name}
+          onChangeText={setName}
+        />
+
+        <Text style={styles.label}>Имейл:</Text>
+        <TextInput
+          style={styles.input}
+          placeholder="example@mail.com"
+          placeholderTextColor="#555"
+          value={email}
+          onChangeText={setEmail}
+          keyboardType="email-address"
+          autoCapitalize="none"
+        />
+
+        <Text style={styles.label}>Парола:</Text>
+        <TextInput
+          style={styles.input}
+          placeholder="********"
+          placeholderTextColor="#555"
+          value={password}
+          onChangeText={setPassword}
+          secureTextEntry
+        />
+
+        <TouchableOpacity style={styles.btn} onPress={handleRegister}>
+          <Text style={styles.btnText}>СЪЗДАЙ ПРОФИЛ</Text>
+        </TouchableOpacity>
+      </View>
+
+      <TouchableOpacity style={styles.linkBtn} onPress={() => navigation.goBack()}>
+        <Text style={styles.linkText}>Вече имаш профил? Влез тук</Text>
       </TouchableOpacity>
-    </View>
+    </ScrollView>
   );
-};
+}
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#000', justifyContent: 'center', padding: 30 },
-  title: { fontSize: 32, fontWeight: 'bold', color: '#fff', marginBottom: 40, textAlign: 'center' },
-  input: { backgroundColor: '#111', color: '#fff', padding: 15, borderRadius: 15, marginBottom: 15, borderWidth: 1, borderColor: '#222' },
-  btn: { backgroundColor: '#d4ff00', padding: 18, borderRadius: 15, alignItems: 'center' },
-  btnText: { fontWeight: '900', fontSize: 16 }
+  container: { flex: 1, backgroundColor: '#000000', padding: 20, paddingTop: 60 },
+  title: { fontSize: 28, fontWeight: 'bold', color: '#ffffff', marginBottom: 25, textAlign: 'center' },
+  card: { backgroundColor: '#111111', padding: 20, borderRadius: 25, borderWidth: 1, borderColor: '#222222', marginBottom: 20 },
+  label: { color: '#888888', fontSize: 14, marginTop: 10, marginBottom: 5 },
+  input: { backgroundColor: '#1c1c1e', color: '#ffffff', padding: 12, borderRadius: 12, fontSize: 16 },
+  btn: { backgroundColor: '#d4ff00', padding: 15, borderRadius: 20, alignItems: 'center', marginTop: 25 },
+  btnText: { color: '#000000', fontWeight: 'bold', fontSize: 16 },
+  linkBtn: { alignItems: 'center', marginTop: 10 },
+  linkText: { color: '#d4ff00', fontSize: 14, fontWeight: '600' }
 });
-
-export default RegisterScreen;

@@ -1,58 +1,49 @@
 import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { createStackNavigator } from '@react-navigation/stack';
 import { Ionicons } from '@expo/vector-icons';
 
-// Импортираме твоите екрани
 import HomeScreen from '../screens/HomeScreen';
-import ProfileScreen from '../screens/ProfileScreen'; 
-import MyProgressScreen from '../screens/MyProgressScreen'; // Това ще е 3-тият таб
+import MyProgressScreen from '../screens/MyProgressScreen';
+import ProfileScreen from '../screens/ProfileScreen';
 
 const Tab = createBottomTabNavigator();
+const Stack = createStackNavigator();
 
-export default function AppNavigation() {
+function TabNavigator() {
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
-        headerShown: false,
-        tabBarStyle: {
-          backgroundColor: '#000',
-          borderTopColor: '#7df9ff',
-          height: 60,
-          paddingBottom: 10,
+        tabBarIcon: ({ color, size }) => {
+          let iconName: keyof typeof Ionicons.glyphMap = 'help';
+
+          if (route.name === 'Начало') {
+            iconName = 'home';
+          } else if (route.name === 'Прогрес') {
+            iconName = 'trending-up';
+          } else if (route.name === 'Профил') {
+            iconName = 'person';
+          }
+
+          return <Ionicons name={iconName} size={size} color={color} />;
         },
-        tabBarActiveTintColor: '#7df9ff',
-        tabBarInactiveTintColor: '#555',
+        tabBarActiveTintColor: '#d4ff00',
+        tabBarInactiveTintColor: 'gray',
+        tabBarStyle: { backgroundColor: '#000000', borderTopColor: '#111111' },
+        headerShown: false,
       })}
     >
-      <Tab.Screen 
-        name="Начало" 
-        component={HomeScreen} 
-        options={{
-          tabBarIcon: ({ color }) => (
-            <Ionicons name="home" size={24} color={color} />
-          ),
-        }}
-      />
-      
-      <Tab.Screen 
-        name="Профил" 
-        component={ProfileScreen} 
-        options={{
-          tabBarIcon: ({ color }) => (
-            <Ionicons name="person" size={24} color={color} />
-          ),
-        }}
-      />
-
-      <Tab.Screen 
-        name="Тренировки" 
-        component={MyProgressScreen} 
-        options={{
-          tabBarIcon: ({ color }) => (
-            <Ionicons name="fitness" size={24} color={color} />
-          ),
-        }}
-      />
+      <Tab.Screen name="Начало" component={HomeScreen} />
+      <Tab.Screen name="Прогрес" component={MyProgressScreen} />
+      <Tab.Screen name="Профил" component={ProfileScreen} />
     </Tab.Navigator>
+  );
+}
+
+export default function AppNavigation() {
+  return (
+    <Stack.Navigator screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="MainTabs" component={TabNavigator} />
+    </Stack.Navigator>
   );
 }
