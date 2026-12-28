@@ -343,7 +343,7 @@ export default function MyProgressScreen() {
 
         <View style={styles.goalCard}>
           <Text style={styles.goalText}>Оставаща цел до края на седмицата:</Text>
-          <Text style={styles.stepsCount}>{50000 - (isGuest ? 0 : stepCount)} крачки</Text>
+         <Text style={styles.stepsCount}>{Math.max(0, 50000 - (isGuest ? 0 : stepCount))} крачки</Text>
           <Text style={styles.progressText}>Прогрес: {isGuest ? 0 : stepCount} / 50 000</Text>
         </View>
 

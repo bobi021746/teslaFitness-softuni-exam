@@ -21,7 +21,7 @@ const HomeScreen = () => {
   };
 
   const saveToFirebase = async (steps: number, water: number) => {
-    if (user) { // Проверка дали има логнат потребител
+    if (user && !user.isAnonymous) { // Само за реални акаунти, не за гост
       try {
         await setDoc(doc(db, "users", user.uid), {
           steps,
