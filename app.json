@@ -5,7 +5,9 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
-    "assetBundlePatterns": ["**/*"],
+    "assetBundlePatterns": [
+      "**/*"
+    ],
     "ios": {
       "supportsTablet": true,
       "infoPlist": {
@@ -16,10 +18,16 @@
       "permissions": [
         "RECEIVE_BOOT_COMPLETED",
         "ACTIVITY_RECOGNITION"
-      ]
+      ],
+      "package": "com.bobi56.teslafitness"
     },
     "plugins": [
-      "expo-health-connect"
-    ]
+      "expo-font"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "87761eaf-9752-43ab-b41b-079f1582e279"
+      }
+    }
   }
 }
