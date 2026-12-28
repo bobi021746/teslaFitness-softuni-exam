@@ -99,22 +99,25 @@ Prerequisites
 Node.js (v18+)
 
 Expo Go (for local development testing) or an Android device/emulator for standalone preview builds.
-### Step 1: Clone the Repository
-```bash
-git clone (https://github.com/bobi021746/teslafitness.git)
-cd teslafitness
+
+Step 1: Clone the Repository
+Bash
+git clone [https://github.com/bobi021746/teslaFitness-softuni-exam.git](https://github.com/bobi021746/teslaFitness-softuni-exam.git)
+cd teslaFitness-softuni-exam
 Step 2: Install Dependencies
 Bash
 npm install
 Step 3: Start Development Server
 Bash
-npx expo start 
+npx expo start
 Step 4: Run on Device
 Expo Go: Scan the QR code from the terminal on the same Wi-Fi network.
 
 Emulator / CLI: Press a for Android or i for iOS in the Expo CLI menu.
+
 Android Preview Build (EAS)
 npx expo-doctor: 18/18 checks passed (duplicate native modules resolved and deduplicated).
 
-Build profile: preview https://expo.dev/accounts/bobi56/projects/tesla-fitness/builds/8eba0863-2987-4513-8c9d-73fcba8e357a
+Build profile: preview (eas build -p android --profile preview --clear-cache).
+
 Build link: https://expo.dev/accounts/bobi56/projects/tesla-fitness/builds/8eba0863-2987-4513-8c9d-73fcba8e357a

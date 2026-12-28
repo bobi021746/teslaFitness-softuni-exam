@@ -6,7 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import HomeScreen from '../screens/HomeScreen';
 import MyProgressScreen from '../screens/MyProgressScreen';
 import ProfileScreen from '../screens/ProfileScreen';
-
+import WorkoutDetailsScreen from '../screens/WorkoutDetailsScreen';
 const Tab = createBottomTabNavigator();
 const Stack = createStackNavigator();
 
@@ -44,6 +44,11 @@ export default function AppNavigation() {
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
       <Stack.Screen name="MainTabs" component={TabNavigator} />
+      <Stack.Screen
+        name="WorkoutDetails"
+        component={WorkoutDetailsScreen}
+        options={{ headerShown: true, title: 'Детайли за тренировка' }}
+      />
     </Stack.Navigator>
   );
 }

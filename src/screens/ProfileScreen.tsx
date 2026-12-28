@@ -16,8 +16,8 @@ export default function ProfileScreen() {
   const [profileImage, setProfileImage] = useState<string | null>(null);
 
   // Определяме динамичното приветствие спрямо това дали е Гост или Редовен потребител
-  const welcomeMessage = user?.isAnonymous ? 'Здравей, Гост!' : `Здравей, ${firstName || 'Bobi'}!`;
-
+ const welcomeMessage = user?.isAnonymous ? 'Гост' : (firstName ? firstName : (user?.email?.split('@')[0].replace(/[0-9]/g, '') || 'Потребител'));
+ 
   useEffect(() => {
     const fetchUserData = async () => {
       if (user && !user.isAnonymous) {

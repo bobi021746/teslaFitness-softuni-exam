@@ -91,9 +91,9 @@ const HomeScreen = () => {
         
         <View style={styles.header}>
           {/* ТУК Е ЕДИНСТВЕНАТА ПРОМЯНА ЗА РЕЖИМИТЕ */}
-          <Text style={styles.title}>
-            {user?.isAnonymous ? 'Режим: Гост' : 'Здравей, Богдан!'}
-          </Text>
+        <Text style={styles.title}>
+  {user?.isAnonymous ? 'Режим: Гост' : `Здравей, ${user?.email?.split('@')[0].replace(/[0-9]/g, '') || 'потребител'}!`}
+</Text>
         </View>
 
         <View style={styles.statsContainer}>
